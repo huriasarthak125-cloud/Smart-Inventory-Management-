@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ganga Pipes - PVC Manufacturing Inventory</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-title">
+        <div class="brand-icon">⬢</div>
+        <div class="brand-text">
+          <h2>GANGA PIPES</h2>
+          <span>PVC &amp; Polymer Plant</span>
+        </div>
+      </div>
+      <div class="plant-pill" id="sidebar-plant-pill">● Sikandrabad Plant 01</div>
+    </div>
+
+    <nav class="menu" aria-label="Primary Navigation">
+      <button type="button" class="menu-item active" data-view="dashboard"><span>📊 Dashboard</span></button>
+      <button type="button" class="menu-item" data-view="inventory"><span>📦 Inventory</span></button>
+      <button type="button" class="menu-item" data-view="suppliers"><span>🏭 Suppliers</span></button>
+      <button type="button" class="menu-item" data-view="orders"><span>📋 Orders</span></button>
+      <button type="button" class="menu-item" data-view="analytics"><span>📈 Analytics</span></button>
+      <button type="button" class="menu-item" data-view="reports"><span>📑 Reports</span></button>
+      <button type="button" class="menu-item" data-view="alerts">
+        <span>🔔 Alerts</span>
+        <span class="nav-badge hidden" id="nav-alert-badge">0</span>
+      </button>
+      <button type="button" class="menu-item" data-view="settings"><span>⚙️ Settings</span></button>
+    </nav>
+
+    <div class="user-box">
+      <div class="avatar" id="user-avatar">RP</div>
+      <div>
+        <div style="font-weight: 700; color: var(--dark);" id="user-name">Ramesh Patel</div>
+        <div style="color: var(--muted); font-size: 11px;">Plant Head (Extrusion)</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN VIEWPORT -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-info">
+        <strong style="color: var(--dark);" id="topbar-facility">Ganga Pipes – SIDCUL Industrial Area</strong>
+        <span class="shift-pill" id="topbar-shift">Shift A (08:00 - 16:00)</span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" data-open-modal="modal-receive">+ Receive Raw Material</button>
+        <button type="button" class="btn btn-outline btn-sm" data-open-modal="modal-dispatch">🚚 Dispatch Pipes</button>
+        <button type="button" class="btn btn-outline btn-sm" data-open-modal="modal-order">+ New PO</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ==================== 1. DASHBOARD ==================== -->
+      <section id="view-dashboard" class="view active">
+        <div class="page-head">
+          <div>
+            <h1>Factory Overview</h1>
+            <p>Live shop-floor monitoring of polymer resin, extrusion lines and finished PVC pipes</p>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn btn-outline" id="btn-log-extrusion">+ Log Extrusion (+100 Pipes)</button>
+            <button type="button" class="btn" data-open-modal="modal-receive">+ Inbound Delivery</button>
+          </div>
+        </div>
+
+        <div class="alert-bar hidden" id="dashboard-alert-bar">
+          <div id="dashboard-alert-text"></div>
+          <button type="button" class="btn btn-amber btn-sm" id="dashboard-alert-action">Order Polymer</button>
+        </div>
+
+        <div class="grid-4" id="dashboard-kpis"></div>
+
+        <div class="card p-0">
+          <div class="card-header">
+            <strong style="color: var(--dark);">Critical Shop Floor Material Status</strong>
+            <button type="button" class="btn btn-outline btn-sm" data-nav="inventory">Full Inventory →</button>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Item &amp; Specification</th>
+                  <th>Category</th>
+                  <th>Current Stock</th>
+                  <th>Safety Buffer</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. INVENTORY ==================== -->
+      <section id="view-inventory" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Factory Inventory</h1>
+            <p>Live 2-category stock registry for Sikandrabad extrusion facility</p>
+          </div>
+          <button type="button" class="btn" id="btn-add-item">+ Add New Product</button>
+        </div>
+
+        <div class="card p-0">
+          <div class="category-bar">
+            <div class="pill-group" id="inventory-category-pills">
+              <button type="button" class="cat-pill active" data-cat="all">All Inventory (0)</button>
+              <button type="button" class="cat-pill" data-cat="raw">Raw Materials &amp; Polymers (0)</button>
+              <button type="button" class="cat-pill" data-cat="finished">Finished Pipes &amp; Fittings (0)</button>
+            </div>
+            <div class="filter-controls">
+              <input type="search" id="inventory-search" class="search-input" placeholder="Search grade, pipe, filler...">
+              <select id="inventory-status-filter" class="select-sm" aria-label="Filter by stock status">
+                <option value="all">All Statuses</option>
+                <option value="low">Low Buffer Only</option>
+                <option value="ok">Healthy Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Item &amp; Grade</th>
+                  <th>Category</th>
+                  <th>Available Stock</th>
+                  <th>Min. Buffer</th>
+                  <th>Valuation</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. SUPPLIERS ==================== -->
+      <section id="view-suppliers" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Approved Polymer Suppliers</h1>
+            <p>Direct Tier-1 petrochemical refineries and additive manufacturers</p>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn btn-outline" data-open-modal="modal-supplier">+ Add Supplier</button>
+            <button type="button" class="btn" data-open-modal="modal-order">+ Issue Purchase Order</button>
+          </div>
+        </div>
+
+        <div class="grid-2" id="suppliers-grid"></div>
+      </section>
+
+      <!-- ==================== 4. ORDERS ==================== -->
+      <section id="view-orders" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Purchase Orders (PO)</h1>
+            <p>Active raw polymer procurement and bulk tanker consignments</p>
+          </div>
+          <button type="button" class="btn" data-open-modal="modal-order">+ Create PO</button>
+        </div>
+
+        <div class="card p-0">
+          <div class="category-bar">
+            <div class="pill-group" id="orders-filter-pills">
+              <button type="button" class="cat-pill active" data-order-filter="all">All Orders</button>
+              <button type="button" class="cat-pill" data-order-filter="pending">In Transit / Pending</button>
+              <button type="button" class="cat-pill" data-order-filter="received">Received / Delivered</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>PO Number</th>
+                  <th>Supplier</th>
+                  <th>Material &amp; Quantity</th>
+                  <th>Order Value</th>
+                  <th>ETA / Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. ANALYTICS ==================== -->
+      <section id="view-analytics" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Extrusion &amp; Inventory Analytics</h1>
+            <p>Monthly manufacturing tonnage, polymer distribution and safety buffer indices</p>
+          </div>
+          <div style="font-weight: 700; color: var(--primary);">● Sikandrabad Extrusion Division</div>
+        </div>
+
+        <div class="grid-4" id="analytics-kpis"></div>
+
+        <div class="grid-2">
+          <!-- Dynamic Bar Chart -->
+          <div class="card p-0">
+            <div class="card-header">
+              <strong style="color: var(--dark);">Monthly PVC Pipe Production (Metric Tonnes MT)</strong>
+            </div>
+            <div class="bar-chart" id="analytics-bar-chart"></div>
+            <div id="analytics-bar-caption" style="padding: 10px 16px; font-size: 11.5px; color: var(--muted); text-align: center;"></div>
+          </div>
+
+          <!-- Dynamic Donut Chart -->
+          <div class="card p-0">
+            <div class="card-header">
+              <strong style="color: var(--dark);">Stock Valuation Breakdown</strong>
+            </div>
+            <div class="donut-wrap" id="analytics-donut-wrap"></div>
+          </div>
+        </div>
+
+        <!-- Buffer Safety Meters -->
+        <div class="card">
+          <div style="font-weight: 700; color: var(--dark); margin-bottom: 12px;">Polymer Buffer Safety Index</div>
+          <div class="meter-list" id="analytics-meters"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. REPORTS ==================== -->
+      <section id="view-reports" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Plant Audit &amp; Reconciliation</h1>
+            <p>Interactive physical stock verification report for Ganga Pipes Plant 01</p>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn btn-outline" id="btn-export-csv">⬇️ Export CSV</button>
+            <button type="button" class="btn btn-outline" id="btn-print-report">🖨️ Print (Ctrl+P)</button>
+          </div>
+        </div>
+
+        <div class="card p-0">
+          <div class="card-header">
+            <div>
+              <strong style="color: var(--dark);">Physical Audit Statement (Live Reconciliation)</strong>
+              <div style="font-size: 11.5px; color: var(--muted);" id="report-auditor">Audited by: Ramesh Patel (Plant Head) &amp; Amit Verma (QC Head)</div>
+            </div>
+            <span class="badge ok" id="report-match-badge">Audit Passed: 100% Match</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Item Category</th>
+                  <th>Book Stock</th>
+                  <th>Physical Count</th>
+                  <th>Variance</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="reports-table-body"></tbody>
+            </table>
+          </div>
+          <div style="padding: 12px 16px; background: #fbfcfd; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 12.5px; flex-wrap: wrap; gap: 8px;">
+            <span><strong>Total Verified Valuation:</strong> <span id="report-total-val">₹ 0 INR</span></span>
+            <span style="color: var(--muted);">Edit Physical Count cells directly to simulate or record plant audit variance</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. ALERTS ==================== -->
+      <section id="view-alerts" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Factory Alerts &amp; Logs</h1>
+            <p>Operational notifications, tanker tracking and BIS quality tests</p>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-mark-alerts-read">✓ Mark All Read</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-clear-read-alerts">Clear Read</button>
+          </div>
+        </div>
+
+        <div class="card p-0">
+          <div class="category-bar">
+            <div class="pill-group" id="alerts-filter-pills">
+              <button type="button" class="cat-pill active" data-alert-filter="all">All Logs</button>
+              <button type="button" class="cat-pill" data-alert-filter="warn">Warnings</button>
+              <button type="button" class="cat-pill" data-alert-filter="info">Operations &amp; QC</button>
+            </div>
+          </div>
+          <div id="alerts-list" style="padding: 18px; display: flex; flex-direction: column; gap: 14px;"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. SETTINGS ==================== -->
+      <section id="view-settings" class="view">
+        <div class="page-head">
+          <div>
+            <h1>Factory Configuration</h1>
+            <p>Plant profile, extrusion shifts and inventory thresholds</p>
+          </div>
+        </div>
+
+        <div class="card" style="max-width: 620px;">
+          <form id="settings-form" style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="form-group">
+              <label for="set-facility-name">Manufacturing Facility Name</label>
+              <input type="text" id="set-facility-name" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+              <label for="set-address">Plant Address &amp; Industrial Area</label>
+              <input type="text" id="set-address" class="form-input" required>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="set-shift">Operational Shift</label>
+                <select id="set-shift" class="form-input">
+                  <option value="Shift A (08:00 - 16:00)">Shift A (08:00 - 16:00)</option>
+                  <option value="Shift B (16:00 - 00:00)">Shift B (16:00 - 00:00)</option>
+                  <option value="Shift C (00:00 - 08:00)">Shift C (00:00 - 08:00)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="set-currency">Default Currency</label>
+                <input type="text" id="set-currency" class="form-input" value="₹ INR (Indian Rupee)" readonly>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="set-plant-head">Plant Head / Operations Manager</label>
+                <input type="text" id="set-plant-head" class="form-input" required>
+              </div>
+              <div class="form-group">
+                <label for="set-plant-label">Short Plant Badge</label>
+                <input type="text" id="set-plant-label" class="form-input" required>
+              </div>
+            </div>
+
+            <div style="margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <button type="submit" class="btn">Save Configuration</button>
+              <button type="button" class="btn btn-danger" id="btn-reset-data">Reset Demo Data</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Receive Raw Material -->
+  <div id="modal-receive" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-receive-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modal-receive-title" style="color: var(--dark);">Receive Inbound Raw Material</strong>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <form id="form-receive" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="form-group">
+          <label for="rec-item">Select Raw Material</label>
+          <select id="rec-item" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label for="rec-supplier">Petrochemical Supplier</label>
+          <select id="rec-supplier" class="form-input" required></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="rec-qty">Quantity Received</label>
+            <input type="number" id="rec-qty" class="form-input" min="0.1" step="any" placeholder="e.g. 25" required>
+          </div>
+          <div class="form-group">
+            <label for="rec-unit">Unit</label>
+            <input type="text" id="rec-unit" class="form-input" readonly>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="rec-invoice">Bilty / Invoice / Tanker No.</label>
+          <input type="text" id="rec-invoice" class="form-input" placeholder="e.g. PO-2026-104 / GJ-12-BW-8910" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn">Save to Silo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Dispatch Finished Pipes -->
+  <div id="modal-dispatch" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-dispatch-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modal-dispatch-title" style="color: var(--dark);">Dispatch Finished Pipes</strong>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <form id="form-dispatch" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="form-group">
+          <label for="disp-item">Finished Pipe Product</label>
+          <select id="disp-item" class="form-input" required></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="disp-qty">Quantity to Dispatch</label>
+            <input type="number" id="disp-qty" class="form-input" min="1" step="1" placeholder="e.g. 250" required>
+          </div>
+          <div class="form-group">
+            <label for="disp-available">Available in Yard</label>
+            <input type="text" id="disp-available" class="form-input" readonly>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="disp-customer">Distributor / Challan No.</label>
+          <input type="text" id="disp-customer" class="form-input" placeholder="e.g. Meerut Agro Traders / CH-904" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn">Confirm Dispatch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Create Purchase Order -->
+  <div id="modal-order" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-order-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modal-order-title" style="color: var(--dark);">Create Purchase Order (PO)</strong>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <form id="form-order" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="form-group">
+          <label for="po-supplier">Supplier</label>
+          <select id="po-supplier" class="form-input" required></select>
+        </div>
+        <div class="form-group">
+          <label for="po-item">Polymer / Additive Required</label>
+          <select id="po-item" class="form-input" required></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="po-qty">Quantity to Order</label>
+            <input type="number" id="po-qty" class="form-input" min="1" step="any" placeholder="e.g. 25" required>
+          </div>
+          <div class="form-group">
+            <label for="po-value">Order Value (₹ INR)</label>
+            <input type="number" id="po-value" class="form-input" min="1" step="any" required>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="po-eta">Expected ETA</label>
+            <input type="text" id="po-eta" class="form-input" value="3 Days" required>
+          </div>
+          <div class="form-group">
+            <label for="po-dest">Delivery Destination</label>
+            <input type="text" id="po-dest" class="form-input" value="Plant 01 – Sikandrabad" readonly>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn btn-amber">Issue PO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add / Edit Inventory Item -->
+  <div id="modal-item" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-item-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modal-item-title" style="color: var(--dark);">Register New Factory Item</strong>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <form id="form-item" style="display: flex; flex-direction: column; gap: 10px;">
+        <input type="hidden" id="item-edit-id">
+        <div class="form-group">
+          <label for="item-name">Pipe / Material Name</label>
+          <input type="text" id="item-name" class="form-input" placeholder="e.g. SWR Drainage Pipe (75mm, Ring-Fit)" required>
+        </div>
+        <div class="form-group">
+          <label for="item-subtitle">Grade / Standard Details</label>
+          <input type="text" id="item-subtitle" class="form-input" placeholder="e.g. IS:13592 Type B, 3-Meter Length" required>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="item-category">Category</label>
+            <select id="item-category" class="form-input">
+              <option value="finished">Finished Pipes &amp; Fittings</option>
+              <option value="raw">Raw Materials &amp; Polymers</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="item-unit">Unit</label>
+            <select id="item-unit" class="form-input">
+              <option value="Pipes">Pipes</option>
+              <option value="MT">MT</option>
+              <option value="Kg">Kg</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="item-stock">Current Stock</label>
+            <input type="number" id="item-stock" class="form-input" min="0" step="any" placeholder="1000" required>
+          </div>
+          <div class="form-group">
+            <label for="item-buffer">Min. Safety Buffer</label>
+            <input type="number" id="item-buffer" class="form-input" min="0" step="any" placeholder="300" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="item-price">Unit Valuation (₹ INR per Unit)</label>
+          <input type="number" id="item-price" class="form-input" min="1" step="any" placeholder="e.g. 850" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn" id="item-submit-btn">Add Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Add Supplier -->
+  <div id="modal-supplier" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-supplier-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modal-supplier-title" style="color: var(--dark);">Add Approved Supplier</strong>
+        <button type="button" class="modal-close" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <form id="form-supplier" style="display: flex; flex-direction: column; gap: 10px;">
+        <div class="form-group">
+          <label for="sup-name">Company Name</label>
+          <input type="text" id="sup-name" class="form-input" placeholder="e.g. Finolex Industries Ltd." required>
+        </div>
+        <div class="form-group">
+          <label for="sup-location">Plant / Location</label>
+          <input type="text" id="sup-location" class="form-input" placeholder="e.g. Ratnagiri Petrochemical Complex, MH" required>
+        </div>
+        <div class="form-group">
+          <label for="sup-supplies">Supplied Materials</label>
+          <input type="text" id="sup-supplies" class="form-input" placeholder="e.g. PVC Suspension Resin (K-67)" required>
+        </div>
+        <div class="form-group">
+          <label for="sup-rating">Reliability Rating (%)</label>
+          <input type="number" id="sup-rating" class="form-input" min="50" max="100" value="96" required>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancel</button>
+          <button type="submit" class="btn">Save Supplier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+</body>
+</html>
